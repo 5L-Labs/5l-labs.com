@@ -1,16 +1,18 @@
 ---
 slug: cutting-the-cloud-cord-lighting
-title: "Cutting the Cloud Cord - Freeing a Smart Lamp and Fan (Mostly)"
+title: "Cutting the Cloud Cord - Freeing a Smart Lamp (Mostly)"
 authors: [njl]
 tags: [tuya, cloudcutter, esphome, openbeken, podman, rootless, home-ops, right-to-repair]
-description: "Taking a cloud-dependent smart lamp and fan to local control: a rootless cloudcutter, a bricked lamp rescued without wires, and a chip that wasn't what the internet said it was."
+description: "Taking a cloud-dependent smart lamp to local control: a rootless cloudcutter, a bricked lamp rescued without wires, and a chip that wasn't what the internet said it was."
 ---
 
 ## tldr; Why? What?
 - No one has flashed this particular light fixture before
 - Asking AI to "help" initially hurt
-- Teaching the AI to "watch" its work with Thinginio and MQTT (to power on /off the fixture's power) allowed AI to work independently 
-- While the solution worked, the maintainer correclty pointed out this vibe coded solution was over-engineered - 5-lines was all that was needed!
+- Teaching the AI to "watch" its work with Thingino and MQTT (to power on/off the fixture's power) allowed AI to work independently 
+- While the solution worked, the maintainer correctly pointed out this vibe coded solution was over-engineered - five lines was all that was needed!
+
+<!-- truncate -->
 
 ```mermaid
 flowchart TB
@@ -39,11 +41,11 @@ It's sort of creepy that Tuya would want to phone-home when I turn on/off the li
 
  Globe Electric Bree 15" Smart Flush Mount ([model #66000164](https://www.lowes.com/pd/Globe-SMART-15-In-Flush-Matte-Black-RGBTW-2000-5000K-1800Lm-25W-50K-Hrs-3XQuick-Connect-Damp-Rated/5015723891), RGB + tunable white, 25 W / 1800 lm)
 
-![Bree!!!](image.png)
+![Globe Electric Bree 15-inch round matte black smart flush-mount ceiling light, lit warm white, with a phone app controlling its color](image.png)
 
 ### Why was this hard?
 - Installing lights / ceiling-fans in America is generally painful, not like the screw-on light terminals in Japan.
-- I don't have a "local" mains to power-the board without mounting to the ceiling
+- I don't have a "local" mains to power the board without mounting to the ceiling
 - Soldering and flashing upside down (while mounted to the ceiling) is insane
 
 ## Thankfully others kept plowing forward.
@@ -53,14 +55,14 @@ It's sort of creepy that Tuya would want to phone-home when I turn on/off the li
 * Unfortunately this light had been patched - requiring a more modern / sophisticated touch via a newer exploit.
   * Enter: [UnTuyaOS3](https://github.com/tuya-cloudcutter/UnTuyaOS3)
 
-### What the What? A naked esphome/openbekken access point.
+### What the What? A naked [ESPHome](https://esphome.io)/[OpenBeken](https://openbekeniot.github.io) access point.
 
 It seems no one else has severed this particular light before, so I was left with a fairly [empty openBeken ](https://openbekeniot.github.io) with ESPHome's Kickstart firmware: a tiny AP-only build whose whole job is to scan the board's pins and wait for a real configuration.
 As I'm not an EE, I decided to point GLM5.3 at the device and asked for help...
 
 ## I should have known better than to trust the Clanker blindly
 
-GLMs initial modified payload bricked the light. The thought of having to get on the ladder, figure out flashing via gatorclips, and remounting was discouraging.
+GLM's initial modified payload bricked the light. The thought of having to get on the ladder, figure out flashing via gatorclips, and remounting was discouraging.
 
 The LED driver turned out to be a **SM2335**, not the BP5758D the internet promised me. The fix is now [ESPHome PR #23939](https://github.com/esphome/esphome/pull/23939).
 
@@ -77,11 +79,10 @@ The LED driver turned out to be a **SM2335**, not the BP5758D the internet promi
 | Omnibreeze tower fan | UAM086 | Beken BK7238 | Uascent / uHome+ (speaks Tuya's MCU protocol, but isn't on Tuya's cloud) |
 | Globe Electric Bree 15" Smart Flush Mount ([model #66000164](https://www.lowes.com/pd/5015723891), RGB + tunable white, 25 W / 1800 lm) | Tuya T1-U-HL | Beken BK7238 | Tuya (Globe Suite app) |
 
-![Photo 1](Circuit_Board_1.jpeg)
-![Photo 2](Circuit_Board_2.jpeg)
-![Photo 3](Circuit_Board_3.jpeg)
+![The lamp's control board: the shielded Tuya T1-U-HL Wi-Fi module (BK7238) with its part number and QR code, soldered onto the light's PCB](Circuit_Board_1.jpeg)
+![Top of the lamp's round main board with the T1-U-HL module at the center and the DAT/3.3V solder pads beside it](Circuit_Board_2.jpeg)
+![Close-up of the T1-U-HL module's castellated pins and the four solder pads labeled DAT through 3.3V](Circuit_Board_3.jpeg)
 
-<!-- truncate -->
 ## From the LLM: The detective story: which chip drives the LEDs?
 
 Kickstart's pin scan showed the lamp never reacts to direct PWM on any of its five real PWM-capable pins. Something between the chip and the LEDs wasn't PWM. So I dumped the flash.
